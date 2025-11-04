@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Capítulo 5 — Análisis Sintáctico LR (Presentación)</title>
+<style>
+  :root{
+    --bg:#ffffff;
+    --fg:#111214;
+    --muted:#6b7280;
+    --accent:#0b5cff;
+    --card:#fbfdff;
+    --shadow: 0 6px 24px rgba(16,24,40,0.06);
+    --radius:12px;
+    --maxw:960px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:Inter, "Segoe UI", Roboto, Arial, sans-serif;
+    background:var(--bg);
+    color:var(--fg);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:28px;
+  }
+
+  .stage{
+    width:100%;
+    max-width:var(--maxw);
+    min-height:640px;
+    background:linear-gradient(180deg, var(--card), var(--card));
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+  }
+
+  header{
+    padding:20px 28px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    border-bottom:1px solid #eef2f6;
+  }
+  .title{
+    display:flex;
+    gap:14px;
+    align-items:center;
+  }
+  .logo{
+    width:46px;
+    height:46px;
+    border-radius:10px;
+    display:grid;
+    place-items:center;
+    font-weight:700;
+    color:white;
+    background:linear-gradient(135deg,#1238ff,#00a3ff);
+    box-shadow: 0 6px 20px rgba(11,92,255,0.14);
+  }
+  h1{font-size:18px;margin:0}
+  p.lead{margin:0;color:var(--muted);font-size:13px}
+
+  main{
+    padding:28px;
+    flex:1;
+    display:flex;
+    align-items:stretch;
+  }
+  nav.side{
+    width:220px;
+    border-right:1px solid #f1f5f9;
+    padding-right:18px;
+  }
+  nav.side ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+  nav.side li{font-size:13px;color:var(--muted)}
+  nav.side li a{
+    display:block;padding:8px 10px;border-radius:8px;color:var(--muted);text-decoration:none;
+  }
+  nav.side li a.active{background:rgba(11,92,255,0.08);color:var(--accent);font-weight:600}
+
+  .slide-wrap{flex:1;padding-left:24px;display:flex;flex-direction:column;align-items:stretch;}
+  .slide{
+    display:none;
+    padding:6px 18px 18px;
+    overflow:auto;
+  }
+  .slide.active{display:block}
+
+  .slide h2{margin:0 0 10px;font-size:20px;color:var(--fg)}
+  .slide .meta{color:var(--muted);font-size:13px;margin-bottom:14px}
+  .content p{margin:10px 0;color:#222;line-height:1.6;font-size:15px}
+  .content ul{margin:8px 0 16px 20px}
+  .code{
+    background:#0f1724;
+    color:#e6eef8;
+    padding:14px;border-radius:8px;overflow:auto;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;font-size:13px;
+    margin:12px 0;
+  }
+  pre.code{white-space:pre-wrap}
+
+  footer.controls{
+    border-top:1px solid #eef2f6;padding:16px 28px;display:flex;align-items:center;justify-content:space-between;
+  }
+  .btn{
+    background:transparent;border:1px solid #e6eef9;padding:10px 14px;border-radius:10px;color:var(--fg);cursor:pointer;font-weight:600;
+  }
+  .btn.primary{
+    background:linear-gradient(90deg,var(--accent),#00a3ff);
+    color:white;border:0;
+    box-shadow:0 6px 20px rgba(11,92,255,0.12);
+  }
+  .progress{font-size:13px;color:var(--muted)}
+
+  /* print rules: each slide on separate page */
+  @media print{
+    body{padding:0}
+    .stage{box-shadow:none;border-radius:0}
+    nav.side, header, footer.controls{display:none}
+    .slide{display:block !important;page-break-after:always;padding:28px}
+  }
+
+  /* small screens */
+  @media (max-width:900px){
+    nav.side{display:none}
+    .stage{min-height:560px}
+  }
+</style>
+</head>
+<body>
+  <div class="stage" role="application" aria-label="Presentación Capítulo 5">
+    <header>
+      <div class="title">
+        <div class="logo">LR</div>
+        <div>
+          <h1>Capítulo 5 — Análisis Sintáctico LR</h1>
+          <p class="lead">Resumen ampliado + ejemplos — cada tema en su propia página</p>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:13px;color:var(--muted)">Minimalista · Profesional</div>
+        <div style="font-size:12px;color:var(--muted)">Atajos: ←  →  |  Ctrl+P → imprimir</div>
+      </div>
+    </header>
+
+    <main>
+      <nav class="side" aria-label="Índice">
+        <ul id="indexList">
+          <li><a href="#" data-i="0" class="active">1. Introducción</a></li>
+          <li><a href="#" data-i="1">2. Tipos LR</a></li>
+          <li><a href="#" data-i="2">3. Gramáticas ambiguas</a></li>
+          <li><a href="#" data-i="3">4. Precedencia & Asociatividad</a></li>
+          <li><a href="#" data-i="4">5. Else colgante</a></li>
+          <li><a href="#" data-i="5">6. Recuperación de errores</a></li>
+          <li><a href="#" data-i="6">7. Yacc (generador)</a></li>
+          <li><a href="#" data-i="7">8. Integración con Lex</a></li>
+          <li><a href="#" data-i="8">9. Ejemplo: calculadora completa</a></li>
+          <li><a href="#" data-i="9">10. Conclusiones & Recomendaciones</a></li>
+        </ul>
+      </nav>
+
+      <div class="slide-wrap" role="main">
+        <!-- Slide 1 -->
+        <section class="slide active" id="slide-0" aria-labelledby="s0-title">
+          <h2 id="s0-title">1. Introducción al análisis sintáctico LR</h2>
+          <div class="meta">Definición, propósito y visión general</div>
+          <div class="content">
+            <p>El análisis sintáctico LR es una técnica de análisis ascendente utilizada para construir el árbol sintáctico de una cadena de tokens, leyendo la entrada <strong>de izquierda a derecha</strong> y produciendo derivaciones por la <strong>derecha</strong>. LR significa <em>Left-to-right, Rightmost derivation</em>. Es el enfoque estándar para analizadores eficientes en compiladores industriales.</p>
+
+            <p>Objetivos principales:</p>
+            <ul>
+              <li>Detectar si una secuencia de tokens pertenece al lenguaje definido por una gramática libre de contexto.</li>
+              <li>Construir la estructura sintáctica (árbol) para etapas siguientes (chequeos semánticos, generación de código).</li>
+              <li>Detectar y reportar errores sintácticos robustamente.</li>
+            </ul>
+
+            <p>Características clave:</p>
+            <ul>
+              <li>Basado en tablas (estados, acciones: desplazar/reducir/aceptar/errores).</li>
+              <li>Escalable a gramáticas de lenguajes de programación reales.</li>
+              <li>Se implementa mediante generadores (Yacc/Bison) o librerías.</li>
+            </ul>
+
+            <p>En esta presentación profundizaremos en variantes (SLR, LALR, LR(1)), ambigüedades, precedencia, manejo de errores y ejemplos prácticos con Yacc y Lex.</p>
+          </div>
+        </section>
+
+        <!-- Slide 2 -->
+        <section class="slide" id="slide-1" aria-labelledby="s1-title">
+          <h2 id="s1-title">2. Tipos de analizadores LR: SLR, LALR y LR(1)</h2>
+          <div class="meta">Comparativa técnica y cuándo elegir cada uno</div>
+          <div class="content">
+            <p>Existen tres variantes importantes:</p>
+            <ul>
+              <li><strong>LR(1) canónico:</strong> cada elemento tiene su conjunto de símbolos de anticipación (lookahead). Máxima potencia, evita muchos conflictos pero genera muchas estados (tablas grandes).</li>
+              <li><strong>LALR(1):</strong> combina estados con mismo "corazón" (core) pero diferentes lookaheads. Reduce el número de estados comparado con LR(1), mantiene la mayoría de ventajas. Es el más usado (Yacc/Bison).</li>
+              <li><strong>SLR(1):</strong> emplea conjuntos FOLLOW simples al decidir reducciones; más compacto pero menos poderoso (puede generar conflictos que LALR evita).</li>
+            </ul>
+
+            <p>Regla práctica:</p>
+            <ul>
+              <li>Si usas un generador estándar (Yacc/Bison), obtienes LALR(1) por defecto: buena combinación de potencia/simplicidad.</li>
+              <li>Usa LR(1) si la gramática es compleja y LALR produce conflictos no deseados (mayor consumo de memoria).</li>
+              <li>SLR solo si gramática muy simple o para enseñanza.</li>
+            </ul>
+
+            <p>Resumen técnico (ventajas / desventajas):</p>
+            <ul>
+              <li><em>LR(1)</em>: preciso, menos conflictos, mayor tamaño.</li>
+              <li><em>LALR(1)</em>: práctico, compacto, suficiente para la mayoría de lenguajes.</li>
+              <li><em>SLR(1)</em>: mínimo, puede fallar en gramáticas con caretas finas.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Slide 3 -->
+        <section class="slide" id="slide-2" aria-labelledby="s2-title">
+          <h2 id="s2-title">3. Gramáticas ambiguas: uso y control</h2>
+          <div class="meta">Qué es la ambigüedad y cómo manejarla</div>
+          <div class="content">
+            <p>Una gramática es <strong>ambigua</strong> si existe una cadena que admite más de un árbol de derivación. En teoría, la ambigüedad es indeseable porque impide una interpretación única del programa.</p>
+
+            <p>Sin embargo, en la práctica ciertas gramáticas ambiguas se usan por conveniencia y se resuelven mediante reglas externas (precedencia/asociatividad) o convenciones (como el else colgante).</p>
+
+            <p>Ejemplo clásico (ambigüedad en expresiones):</p>
+            <pre class="code">E → E + E | E * E | (E) | id</pre>
+
+            <p>Esta gramática no fija precedencia entre <code>+</code> y <code>*</code>, ni la asociatividad, por lo que la cadena <code>id + id * id</code> tiene dos análisis posibles. Resolverlo es más simple definiendo precedencias y asociatividades o reescribiendo la gramática de forma no ambigua.</p>
+          </div>
+        </section>
+
+        <!-- Slide 4 -->
+        <section class="slide" id="slide-3" aria-labelledby="s3-title">
+          <h2 id="s3-title">4. Precedencia y asociatividad</h2>
+          <div class="meta">Cómo resolver conflictos shift/reduce</div>
+          <div class="content">
+            <p>Cuando al construir la tabla LR aparece un conflicto entre <strong>desplazar</strong> y <strong>reducir</strong>, la precedencia y la asociatividad definen la decisión.</p>
+
+            <p>Reglas habituales en generadores (Yacc/Bison):</p>
+            <ul>
+              <li><code>%left '+', '-'</code> → declara asociatividad izquierda para + y -.</li>
+              <li><code>%left '*', '/'</code> → * y / con mayor precedencia si aparecen después.</li>
+              <li><code>%right '^'</code> → exponente con asociatividad derecha.</li>
+            </ul>
+
+            <p>Ejemplo práctico:</p>
+            <pre class="code">Entrada: id + id * id
+Si * tiene mayor precedencia → desplazar * primero → resultado  id + (id * id)</pre>
+
+            <p>Si ocurren conflictos reduce/reduce, Yacc elige la producción listada primero, por lo que el orden en el archivo <code>.y</code> influye.</p>
+
+            <p>También existe <code>%prec</code> para forzar precedencia en una producción específica (útil para operadores unarios).</p>
+          </div>
+        </section>
+
+        <!-- Slide 5 -->
+        <section class="slide" id="slide-4" aria-labelledby="s4-title">
+          <h2 id="s4-title">5. El problema del “else colgante”</h2>
+          <div class="meta">Ambigüedad condicional y su resolución</div>
+          <div class="content">
+            <p>Gramática típica:</p>
+            <pre class="code">instr → if expr then instr else instr
+      | if expr then instr
+      | otras</pre>
+
+            <p>La ambigüedad surge en secuencias de <code>if</code> anidados: ¿a cuál <code>if</code> pertenece un <code>else</code> dado?</p>
+
+            <p>Convención aceptada: <strong>el else se asocia con el if más cercano</strong>. En la construcción de tablas LR esto se logra resolviendo el conflicto shift/reduce a favor de <em>shift</em> cuando el token siguiente es <code>else</code>, lo que preserva la asociación con el <code>if</code> más interno.</p>
+
+            <p>Esto es equivalente a preferir consumir <code>else</code> (desplazar) en vez de reducir la producción corta <code>if expr then instr</code>.</p>
+          </div>
+        </section>
+
+        <!-- Slide 6 -->
+        <section class="slide" id="slide-5" aria-labelledby="s5-title">
+          <h2 id="s5-title">6. Recuperación de errores</h2>
+          <div class="meta">Estrategias prácticas para mantener la compilación</div>
+          <div class="content">
+            <p>Un analizador LR detecta error cuando consulta la tabla y la entrada es <em>error</em> para el estado actual. Estrategias comunes:</p>
+            <ul>
+              <li><strong>Pánico:</strong> retroceder en la pila hasta encontrar un estado que acepte un símbolo de sincronización (por ejemplo ; o }). Luego descartar tokens hasta ese símbolo.</li>
+              <li><strong>Producciones de error (Yacc):</strong> adicionar reglas <code>A : error α</code> para controlar la recuperación en puntos concretos.</li>
+              <li><strong>Rutas específicas:</strong> asociar rutinas de corrección para cada entrada de error en la tabla (inserción/eliminación de tokens, mensajes)</li>
+            </ul>
+
+            <p>Ejemplo de rutinas sencillas:</p>
+            <ul>
+              <li>e1: falta operando → insertar un operando ficticio y emitir diagnóstico.</li>
+              <li>e2: paréntesis desbalanceado → eliminar paréntesis o insertar el que falta.</li>
+              <li>e3: falta operador → insertar un '+' por defecto y continuar.</li>
+            </ul>
+
+            <p>El objetivo es evitar ciclos infinitos: siempre debe reducirse o eliminarse símbolo de entrada o disminuir la pila.</p>
+          </div>
+        </section>
+
+        <!-- Slide 7 -->
+        <section class="slide" id="slide-6" aria-labelledby="s6-title">
+          <h2 id="s6-title">7. Yacc — generador de analizadores LALR</h2>
+          <div class="meta">Uso, estructura de un fichero .y y reglas semánticas</div>
+          <div class="content">
+            <p>Yacc transforma una especificación de gramática con acciones semánticas en C (o en la variante del sistema) a un analizador LALR(1). Flujo:</p>
+            <pre class="code">archivo.y  --yacc-->  y.tab.c  --cc-->  ejecutable</pre>
+
+            <p>Estructura de un archivo Yacc:</p>
+            <ol>
+              <li>Sección de declaraciones (%token, %left, includes) entre <code>%{ %}</code>.</li>
+              <li>Sección de reglas: producciones y acciones semánticas (entre %% ... %%).</li>
+              <li>Sección de soporte C: funciones auxiliares como <code>yylex()</code> y <code>yyerror()</code>.</li>
+            </ol>
+
+            <p>Puntos importantes:</p>
+            <ul>
+              <li><code>$$</code> = valor asociado al símbolo de la izquierda en la acción.</li>
+              <li><code>$1, $2, ...</code> = valores de los símbolos del cuerpo.</li>
+              <li><code>%prec</code> para ajustar precedencia de una producción.</li>
+            </ul>
+
+            <p>Yacc resuelve:
+              <ul><li>reduce/reduce → producción listada primero</li>
+              <li>shift/reduce → por defecto shift (pero se puede controlar con precedencia)</li></ul>
+            </p>
+          </div>
+        </section>
+
+        <!-- Slide 8 -->
+        <section class="slide" id="slide-7" aria-labelledby="s7-title">
+          <h2 id="s7-title">8. Integración con Lex</h2>
+          <div class="meta">Cómo Lex y Yacc trabajan juntos</div>
+          <div class="content">
+            <p>Lex se usa para generar el analizador léxico <code>yylex()</code>. Lex analiza la secuencia de caracteres y devuelve tokens al parser junto con sus atributos (por ejemplo, valores numéricos en <code>yylval</code>).</p>
+
+            <p>Ejemplo de regla Lex simple (fragmento):</p>
+            <pre class="code">[0-9]+    { yylval = atoi(yytext); return NUM; }
+[ \t]+    { /* omitir espacios */ }
+\n        { return '\n'; }
+.         { return yytext[0]; }</pre>
+
+            <p>Flujo típico de construcción:</p>
+            <pre class="code">lex lexer.l
+yacc -d parser.y
+cc y.tab.c lex.yy.c -ly -ll -o parser</pre>
+
+            <p>Ventaja: separación clara entre <em>tokenización</em> y <em>parsing</em> → código más modular y mantenible.</p>
+          </div>
+        </section>
+
+        <!-- Slide 9 -->
+        <section class="slide" id="slide-8" aria-labelledby="s8-title">
+          <h2 id="s8-title">9. Ejemplo completo: calculadora (Yacc + Lex)</h2>
+          <div class="meta">Código, explicación y prueba de ejecución</div>
+          <div class="content">
+            <p>Archivo <code>calc.y</code> (Yacc):</p>
+            <pre class="code">%{
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+%}
+%token NUM
+%left '+' '-'
+%left '*' '/'
+%right NEG
+%%
+lines : lines expr '\n' { printf("%g\n", $2); }
+      | lines '\n'
+      | /* empty */
+      ;
+expr  : expr '+' expr { $$ = $1 + $3; }
+      | expr '-' expr { $$ = $1 - $3; }
+      | expr '*' expr { $$ = $1 * $3; }
+      | expr '/' expr { $$ = $1 / $3; }
+      | '-' expr %prec NEG { $$ = -$2; }
+      | '(' expr ')' { $$ = $2; }
+      | NUM { $$ = $1; }
+      ;
+%%</pre>
+
+            <p>Archivo <code>calc.l</code> (Lex):</p>
+            <pre class="code">%{
+#include "y.tab.h"
+%}
+%%
+[0-9]+    { yylval = atof(yytext); return NUM; }
+[ \t]+    ;
+\n        { return '\n'; }
+.         { return yytext[0]; }
+%%</pre>
+
+            <p>Compilación y ejecución:</p>
+            <pre class="code">lex calc.l
+yacc -d calc.y
+gcc lex.yy.c y.tab.c -o calc -ly -ll
+./calc
+3 + 5 * 2
+13</pre>
+
+            <p>Este ejemplo muestra precedencia correcta (*) sobre (+) y soporta números, paréntesis y operador unario.</p>
+          </div>
+        </section>
+
+        <!-- Slide 10 -->
+        <section class="slide" id="slide-9" aria-labelledby="s9-title">
+          <h2 id="s9-title">10. Conclusiones & recomendaciones</h2>
+          <div class="meta">Buenas prácticas y decisiones de diseño</div>
+          <div class="content">
+            <p>Resumen de puntos clave:</p>
+            <ul>
+              <li>LR(1)/LALR(1) son las opciones más fiables para compiladores reales; LALR es práctico y suficiente casi siempre.</li>
+              <li>Usar gramáticas claras y, cuando sea conveniente, gramáticas ambiguas más simples junto a reglas de precedencia para mantener especificaciones legibles.</li>
+              <li>Implementar recuperación de errores para una buena experiencia del usuario y facilitar debugging.</li>
+              <li>Separar responsabilidades: Lex para tokenización; Yacc/Bison para parsing y acciones semánticas.</li>
+            </ul>
+
+            <p>Recomendaciones prácticas:</p>
+            <ol>
+              <li>Comienza con una gramática limpia y prueba con Yacc/Bison (-v) para revisar conflictos.</li>
+              <li>Define precedencias y asociatividades explícitas en la sección de declaraciones.</li>
+              <li>Escribe pruebas unitarias (casos positivos y negativos) para verificar comportamiento ante errores y ambigüedades.</li>
+              <li>Documenta las decisiones de diseño (por ejemplo, por qué un operador es right-assoc).</li>
+            </ol>
+
+            <p>Si quieres, genero también:</p>
+            <ul>
+              <li>Un PDF listo para imprimir con cada sección por página.</li>
+              <li>Una versión con estilos oscuros o con las diapositivas en formato horizontal para proyección.</li>
+            </ul>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <footer class="controls" aria-hidden="false">
+      <div>
+        <button class="btn" id="prevBtn">← Anterior</button>
+        <button class="btn primary" id="nextBtn">Siguiente →</button>
+      </div>
+      <div class="progress" id="progressText">Página 1 / 10</div>
+    </footer>
+  </div>
+
+<script>
+(function(){
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const links = Array.from(document.querySelectorAll('#indexList a'));
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const progressText = document.getElementById('progressText');
+  let idx = 0;
+
+  function show(i){
+    if(i<0) i=0;
+    if(i>=slides.length) i=slides.length-1;
+    idx = i;
+    slides.forEach((s, j)=> s.classList.toggle('active', j===i));
+    links.forEach((a, j)=> a.classList.toggle('active', j===i));
+    progressText.textContent = `Página ${i+1} / ${slides.length}`;
+    // scroll slide to top
+    slides[i].scrollTop = 0;
+  }
+
+  links.forEach(a=>{
+    a.addEventListener('click', e=>{
+      e.preventDefault();
+      show(Number(a.dataset.i));
+    });
+  });
+
+  prevBtn.addEventListener('click', ()=> show(idx-1));
+  nextBtn.addEventListener('click', ()=> show(idx+1));
+
+  // keyboard navigation
+  document.addEventListener('keydown', e=>{
+    if(e.key === 'ArrowLeft') show(idx-1);
+    if(e.key === 'ArrowRight') show(idx+1);
+  });
+
+  // initial
+  show(0);
+})();
+</script>
+</body>
+</html>

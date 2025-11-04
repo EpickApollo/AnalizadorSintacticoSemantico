@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Capítulo 5 – Análisis Sintáctico LR y Yacc</title>
+<style>
+body { font-family: Arial, sans-serif; line-height: 1.6; margin: 40px; background: #f8f9fa; color: #222; }
+h1, h2 { color: #0056b3; }
+pre { background: #eee; padding: 10px; border-radius: 8px; }
+section { margin-bottom: 40px; }
+code { background: #e3f2fd; padding: 2px 4px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<h1>Capítulo 5: Análisis Sintáctico LR y Generadores</h1>
+
+<section>
+<h2>1. Introducción</h2>
+<p>El análisis sintáctico LR analiza cadenas de izquierda a derecha construyendo la derivación más a la derecha. Es la base de compiladores modernos.</p>
+</section>
+
+<section>
+<h2>2. Gramáticas ambiguas</h2>
+<p>Una gramática ambigua permite múltiples árboles sintácticos. Puede controlarse con precedencia y asociatividad.</p>
+<pre>E → E + E | E * E | (E) | id</pre>
+</section>
+
+<section>
+<h2>3. Precedencia y asociatividad</h2>
+<pre>%left '+' '-'
+%left '*' '/'
+%right UMENOS</pre>
+</section>
+
+<section>
+<h2>4. El problema del else colgante</h2>
+<pre>
+if expr then instr else instr
+| if expr then instr
+</pre>
+<p>El <b>else</b> se asocia al <b>if</b> más cercano.</p>
+</section>
+
+<section>
+<h2>5. Recuperación de errores</h2>
+<pre>
+error: Falta operando
+error: Paréntesis derecho desbalanceado
+</pre>
+</section>
+
+<section>
+<h2>6. Generador Yacc</h2>
+<pre>
+%token NUMERO
+%left '+' '-'
+%left '*' '/'
+%%
+expr : expr '+' expr { $$ = $1 + $3; } ;
+</pre>
+</section>
+
+<section>
+<h2>7. Ejemplo de calculadora</h2>
+<pre>
+3 + 5 * 2
+=> 13
+</pre>
+</section>
+
+<section>
+<h2>8. Integración con Lex</h2>
+<pre>
+[0-9]+  { yylval = atoi(yytext); return NUM; }
+</pre>
+</section>
+
+<section>
+<h2>9. Conclusión</h2>
+<p>Los analizadores LR y herramientas como Yacc y Lex son pilares del diseño de compiladores. Permiten el manejo controlado de ambigüedades y errores, haciendo el análisis sintáctico más eficiente y fiable.</p>
+</section>
+
+</body>
+</html>
